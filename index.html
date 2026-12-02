@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Médias 5/6 &amp; Eigene Fotos – Latein-Vokabeltrainer</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --primary: #1e3a8a;
+      --primary-hover: #172554;
+      --primary-soft: #dbeafe;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 84px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 14px 28px;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.76rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .counter-pill {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface);
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .cta-photo-hero {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border: none;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 100%);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.25);
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .cta-photo-hero:active {
+      transform: scale(0.99);
+    }
+
+    /* Homescreen Info Box */
+    details.help-box {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+    }
+
+    details.help-box summary {
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.help-box summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.help-box ol {
+      margin: 10px 0 2px;
+      padding-left: 20px;
+      color: var(--muted);
+    }
+
+    details.help-box li {
+      margin-bottom: 4px;
+    }
+
+    /* Banner */
+    .banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #93c5fd;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .banner.visible {
+      display: flex;
+    }
+
+    .banner.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fca5a5;
+    }
+
+    .banner.success {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: #86efac;
+    }
+
+    .banner button {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-weight: 800;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 4px;
+      font-size: 0.82rem;
+    }
+
+    /* Cards & Panels */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .card-sub {
+      margin: 0 0 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Filter Chips */
+    .filter-scroll {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .chip.hard-chip.active {
+      background: var(--warn);
+      border-color: var(--warn);
+    }
+
+    /* Progress Bar */
+    .progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: var(--border-light);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--success);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-success {
+      background: var(--success-soft);
+      border-color: #86efac;
+      color: var(--success);
+    }
+
+    .btn-warn {
+      background: var(--warn-soft);
+      border-color: #fcd34d;
+      color: var(--warn);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: #fca5a5;
+      color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      min-height: 36px;
+      border-radius: 10px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* Quiz Card */
+    .quiz-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .lesson-tag {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-light);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .hard-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .latin-display {
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-light);
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .latin-word-text {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .input-group {
+      margin-bottom: 12px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.14);
+    }
+
+    /* Separate Reveal Boxes for 2nd and 3rd Column */
+    .reveal-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .reveal-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      background: var(--surface-alt);
+    }
+
+    .reveal-box.revealed {
+      background: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .reveal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .reveal-value {
+      margin-top: 8px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .user-guess-note {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .rating-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    /* Photo Upload & Preview */
+    .upload-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .file-label-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+      padding: 14px 10px;
+      border-radius: 14px;
+      border: 2px dashed var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      min-height: 76px;
+    }
+
+    .file-label-btn span.sub {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .hidden-input {
+      display: none;
+    }
+
+    .preview-img {
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: block;
+      margin: 0 auto 12px;
+      object-fit: contain;
+      background: var(--surface-alt);
+    }
+
+    /* Editable Extracted Rows */
+    .edit-row {
+      border: 1px solid var(--border-light);
+      background: var(--surface-alt);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+      display: grid;
+      gap: 7px;
+    }
+
+    .edit-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .edit-row input {
+      padding: 9px 10px;
+      font-size: 0.92rem;
+    }
+
+    /* Vocab Management List & Inline Correction */
+    .vocab-item {
+      border-bottom: 1px solid var(--border-light);
+      padding: 12px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vocab-item:last-child {
+      border-bottom: none;
+    }
+
+    .vocab-item-head {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .vocab-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .vocab-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .vocab-latin {
+      font-weight: 800;
+      font-size: 0.98rem;
+    }
+
+    .vocab-forms {
+      font-size: 0.85rem;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .vocab-german {
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .vocab-lesson-mini {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-light);
+      color: var(--muted);
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-top: 3px;
+    }
+
+    .inline-edit-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--primary);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .inline-edit-panel input {
+      padding: 9px 10px;
+      font-size: 0.92rem;
+      margin-bottom: 0;
+    }
+
+    /* Fixed Bottom Navigation for Mobile */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border-light);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      z-index: 50;
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 4px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .nav-icon {
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Kopfbereich -->
+    <header class="app-header">
+      <div class="header-top">
+        <span class="badge-brand">Médias 5/6 &amp; Eigene Fotos</span>
+        <span id="header-counter" class="counter-pill">0 / 0</span>
+      </div>
+      <h1>Latein-Vokabeltrainer</h1>
+      <button id="hero-photo-btn" type="button" class="cta-photo-hero">
+        <span>📸 Neues Foto scannen / hochladen</span>
+      </button>
+    </header>
+
+    <!-- Einklappbare Homescreen-Hilfe -->
+    <details class="help-box">
+      <summary>
+        <span>📲 So legst du die App auf deinen Android-Homescreen</span>
+        <span>▼</span>
+      </summary>
+      <ol>
+        <li>Lade diese Datei als <strong>index.html</strong> in dein öffentliches GitHub-Repository hoch und aktiviere <strong>GitHub Pages</strong>.</li>
+        <li>Öffne den fertigen <code>https://...github.io/...</code>-Link in <strong>Google Chrome</strong> auf deinem Android-Smartphone.</li>
+        <li>Tippe in Chrome oben rechts auf das Menü <strong>⋮</strong> und wähle <strong>„Zum Startbildschirm hinzufügen“</strong> bzw. <strong>„App installieren“</strong>.</li>
+        <li>Nutze regelmäßig den Tab <strong>„Liste &amp; Backup“</strong>, um deine eigenen Foto-Lektionen und Korrekturen als JSON-Datei zu sichern.</li>
+      </ol>
+    </details>
+
+    <!-- Meldungs-Banner -->
+    <div id="banner" class="banner" role="status">
+      <span id="banner-text"></span>
+      <button id="banner-close" type="button">OK</button>
+    </div>
+
+    <!-- TAB 1: QUIZ-MODUS -->
+    <main id="tab-quiz">
+      <!-- Lektions- & Wackelkandidaten-Filter -->
+      <section class="card" aria-label="Filter und Fortschritt">
+        <div id="lesson-chips" class="filter-scroll"></div>
+
+        <div class="progress-row">
+          <span>Fortschritt in Auswahl: <strong id="progress-label">0 / 0 gewusst</strong></span>
+          <span>Wackelkandidaten: <strong id="hard-count-label">0</strong></span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+
+        <div class="toolbar-actions">
+          <button id="btn-shuffle" type="button" class="btn btn-sm">🔀 Mischen</button>
+          <button id="btn-reset-progress" type="button" class="btn btn-sm">↺ Runde neu starten</button>
+        </div>
+      </section>
+
+      <!-- Aktive Lernkarte -->
+      <section id="quiz-card-box" class="card" aria-label="Vokabelkarte">
+        <div class="quiz-meta">
+          <span id="card-lesson" class="lesson-tag">Lektion 15</span>
+          <span id="card-hard-badge" class="hard-tag hidden">★ Wackelkandidat</span>
+        </div>
+
+        <!-- 1. Spalte: Latein -->
+        <div class="latin-display">
+          <span class="field-label">1. Spalte · Latein</span>
+          <div id="card-latin" class="latin-word-text">–</div>
+        </div>
+
+        <!-- Optionale Tippfelder zum Selbsttesten -->
+        <div class="input-group">
+          <label class="field-label" for="guess-forms">Optional eintippen: 2. Spalte (Formen / Genitiv / Stammformen)</label>
+          <input id="guess-forms" type="text" autocomplete="off" spellcheck="false" placeholder="z. B. carminis n. oder cano 3, cecini, –" />
+        </div>
+
+        <div class="input-group">
+          <label class="field-label" for="guess-german">Optional eintippen: 3. Spalte (Deutsche Bedeutung)</label>
+          <input id="guess-german" type="text" autocomplete="off" spellcheck="false" placeholder="Bedeutung auf Deutsch ..." />
+        </div>
+
+        <!-- Button zum Aufdecken beider Spalten -->
+        <button id="btn-reveal-all" type="button" class="btn btn-primary btn-block">
+          👁️ Beide Spalten aufdecken
+        </button>
+
+        <!-- Getrennte Aufdeck-Karten für 2. & 3. Spalte -->
+        <div class="reveal-grid">
+          <div id="box-forms" class="reveal-box">
+            <div class="reveal-header">
+              <span class="field-label" style="margin:0;">2. Spalte · Formen / Hinweis</span>
+              <button id="btn-reveal-forms" type="button" class="btn btn-sm">Aufdecken</button>
+            </div>
+            <div id="val-forms" class="reveal-value hidden">–</div>
+            <div id="echo-forms" class="user-guess-note hidden"></div>
+          </div>
+
+          <div id="box-german" class="reveal-box">
+            <div class="reveal-header">
+              <span class="field-label" style="margin:0;">3. Spalte · Deutsche Bedeutung</span>
+              <button id="btn-reveal-german" type="button" class="btn btn-sm">Aufdecken</button>
+            </div>
+            <div id="val-german" class="reveal-value hidden">–</div>
+            <div id="echo-german" class="user-guess-note hidden"></div>
+          </div>
+        </div>
+
+        <!-- Selbsteinschätzung -->
+        <div id="rating-section" class="rating-grid hidden">
+          <button id="btn-rate-good" type="button" class="btn btn-success">
+            ✅ Gewusst
+          </button>
+          <button id="btn-rate-hard" type="button" class="btn btn-warn">
+            🔁 Nochmal üben
+          </button>
+        </div>
+      </section>
+
+      <!-- Leerzustand -->
+      <section id="quiz-empty-box" class="card hidden" style="text-align:center; padding: 28px 18px;">
+        <h2 id="empty-title" class="card-title">Keine Karten in dieser Auswahl</h2>
+        <p id="empty-desc" class="card-sub">Wähle eine andere Lektion oder alle Vokabeln.</p>
+        <button id="btn-empty-all" type="button" class="btn btn-primary">Alle Vokabeln anzeigen</button>
+      </section>
+    </main>
+
+    <!-- TAB 2: + FOTO IMPORT & MANUELL HINZUFÜGEN -->
+    <section id="tab-photo" class="hidden" aria-label="Neues Vokabelfoto">
+      <!-- Gemini API Key -->
+      <div class="card">
+        <h2 class="card-title">🔑 Gemini API-Key</h2>
+        <p class="card-sub">
+          Für die automatische Foto-Erkennung benötigst du deinen API-Key aus dem <strong>Google AI Studio</strong>. Er wird nur lokal in diesem Browser gespeichert und nicht im GitHub-Code abgelegt.
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input id="input-api-key" type="password" autocomplete="off" placeholder="AIza..." style="flex:1; min-width:200px; margin-bottom:0;" />
+          <button id="btn-save-key" type="button" class="btn btn-primary">Speichern</button>
+          <button id="btn-toggle-key" type="button" class="btn btn-sm">Anzeigen</button>
+          <button id="btn-clear-key" type="button" class="btn btn-sm btn-danger">Löschen</button>
+        </div>
+        <div id="key-status" style="font-size:0.8rem; color:var(--muted); margin-top:7px;"></div>
+      </div>
+
+      <!-- Foto aufnehmen oder wählen -->
+      <div class="card">
+        <h2 class="card-title">📸 Vokabelfoto scannen</h2>
+        <p class="card-sub">
+          Fotografiere deine Buchseite (inkl. handschriftlicher Randnotizen) oder wähle ein Bild aus der Galerie.
+        </p>
+
+        <div class="input-group">
+          <label class="field-label" for="input-lesson-name">Lektionsname für neue Wörter</label>
+          <input id="input-lesson-name" type="text" placeholder="z. B. Lektion 17" />
+        </div>
+
+        <div class="upload-buttons">
+          <label class="file-label-btn" for="file-camera">
+            <span>📷 Kamera öffnen</span>
+            <span class="sub">Direkt abfotografieren</span>
+          </label>
+          <input id="file-camera" class="hidden-input" type="file" accept="image/*" capture="environment" />
+
+          <label class="file-label-btn" for="file-gallery">
+            <span>🖼️ Galerie wählen</span>
+            <span class="sub">Vorhandenes Foto</span>
+          </label>
+          <input id="file-gallery" class="hidden-input" type="file" accept="image/*" />
+        </div>
+
+        <img id="photo-preview" class="preview-img hidden" alt="Vorschau des Vokabelfotos" />
+
+        <button id="btn-scan-photo" type="button" class="btn btn-accent btn-block">
+          <span id="scan-btn-label">✨ Foto jetzt mit Gemini auslesen</span>
+        </button>
+      </div>
+
+      <!-- Editierbare Vorschau vor dem Speichern -->
+      <div id="staging-card" class="card hidden">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+          <h2 class="card-title" style="margin:0;">✏️ Erkannte Vokabeln prüfen</h2>
+          <button id="btn-add-staging-row" type="button" class="btn btn-sm">+ Zeile</button>
+        </div>
+        <p class="card-sub">
+          Korrigiere bei Bedarf Tippfehler oder lösche Zeilen, bevor du sie in die App übernimmst. Auch danach kannst du jedes Wort in der Liste noch korrigieren.
+        </p>
+        <div id="staging-list"></div>
+        <button id="btn-commit-staging" type="button" class="btn btn-primary btn-block">
+          💾 In App speichern
+        </button>
+      </div>
+
+      <!-- Manueller Fallback -->
+      <div class="card">
+        <h2 class="card-title">✍️ Manuell hinzufügen (ohne API-Key)</h2>
+        <p class="card-sub">
+          Du kannst einzelne Vokabeln auch jederzeit direkt eintippen und speichern.
+        </p>
+        <div class="input-group">
+          <label class="field-label" for="manual-lesson">Lektion</label>
+          <input id="manual-lesson" type="text" placeholder="z. B. Lektion 17" />
+        </div>
+        <div class="input-group">
+          <label class="field-label" for="manual-latin">1. Spalte · Latein</label>
+          <input id="manual-latin" type="text" placeholder="z. B. bellum" />
+        </div>
+        <div class="input-group">
+          <label class="field-label" for="manual-forms">2. Spalte · Formen / Hinweis</label>
+          <input id="manual-forms" type="text" placeholder="z. B. belli n. (oder leer lassen für —)" />
+        </div>
+        <div class="input-group">
+          <label class="field-label" for="manual-german">3. Spalte · Deutsch</label>
+          <input id="manual-german" type="text" placeholder="z. B. Krieg" />
+        </div>
+        <button id="btn-add-manual" type="button" class="btn btn-primary btn-block">
+          + Vokabel hinzufügen
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 3: LISTE & BACKUP -->
+    <section id="tab-manage" class="hidden" aria-label="Vokabelliste und Backup">
+      <!-- Backup Export & Import -->
+      <div class="card">
+        <h2 class="card-title">💾 Backup &amp; Wiederherstellung</h2>
+        <p class="card-sub">
+          Sichere alle Vokabeln (inkl. deiner gescannten Fotos, Korrekturen und Lernstände) als JSON-Datei auf deinem Handy, damit nichts verloren geht.
+        </p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+          <button id="btn-export-json" type="button" class="btn btn-primary">
+            💾 Backup herunterladen (.json)
+          </button>
+          <label class="btn" for="file-import-json" style="margin:0;">
+            📂 Backup laden (.json)
+          </label>
+          <input id="file-import-json" class="hidden-input" type="file" accept=".json,application/json" />
+        </div>
+        <button id="btn-reset-defaults" type="button" class="btn btn-sm btn-danger">
+          Standard-Vokabeln (Lektion 15 &amp; 16) wiederherstellen
+        </button>
+      </div>
+
+      <!-- Suchbare Gesamtliste mit nachträglicher Korrekturfunktion -->
+      <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+          <h2 class="card-title" style="margin:0;">📚 Alle Vokabeln (<span id="total-vocab-count">0</span>)</h2>
+        </div>
+        <p class="card-sub">
+          Falls die Worterkennung ein Wort falsch gelesen hat, tippe bei dem Eintrag auf <strong>„Bearbeiten“</strong>, um es nachträglich zu korrigieren.
+        </p>
+        <div class="input-group">
+          <input id="search-vocab-input" type="text" placeholder="Suchen nach Latein, Formen, Deutsch oder Lektion ..." />
+        </div>
+        <div id="vocab-list-container"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Untere Mobile-Navigation -->
+  <nav class="bottom-nav" aria-label="Hauptnavigation">
+    <button id="nav-quiz" type="button" class="nav-btn active">
+      <span class="nav-icon">🧠</span>
+      <span>Quiz</span>
+    </button>
+    <button id="nav-photo" type="button" class="nav-btn">
+      <span class="nav-icon">📸</span>
+      <span>+ Foto</span>
+    </button>
+    <button id="nav-manage" type="button" class="nav-btn">
+      <span class="nav-icon">💾</span>
+      <span>Liste &amp; Backup</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_VOCAB = 'medias_vokabeln_v2';
+    const STORAGE_KEY = 'medias_gemini_apikey_v2';
+
+    /**
+     * Vollständige Vokabelliste aus Médias 5/6 (Lektion 15 & Lektion 16)
+     * inklusive handschriftlicher Randnotizen aus dem Buchfoto.
+     */
+    const INITIAL_VOCAB = [
+      // Lektion 15 – Handschriftliche Randnotizen oben & unten
+      { id: '15-n1', lesson: 'Lektion 15', latin: 'relapsa est (Notiz)', forms: 'relabor 3, relapsus sum', german: 'sie glitt zurück / sank zurück', hard: false },
+      { id: '15-n2', lesson: 'Lektion 15', latin: 'descendere (Notiz)', forms: 'descendo 3, descendi, descensum', german: 'hinabsteigen', hard: false },
+      { id: '15-n3', lesson: 'Lektion 15', latin: 'deinde (Notiz)', forms: 'Adv.', german: 'dann, darauf', hard: false },
+      { id: '15-n4', lesson: 'Lektion 15', latin: 'respicere (Notiz)', forms: 'respicio M., respexi, respectum', german: 'zurückblicken', hard: false },
+      { id: '15-n5', lesson: 'Lektion 15', latin: 'redire (Notiz)', forms: 'redeo, redii, reditum', german: 'zurückkehren', hard: false },
+      { id: '15-n6', lesson: 'Lektion 15', latin: 'haurire (Notiz)', forms: 'haurio 4, hausi, haustum', german: 'schöpfen', hard: false },
+      { id: '15-n7', lesson: 'Lektion 15', latin: 'serpens (Notiz)', forms: 'serpentis f.', german: 'Schlange', hard: false },
+
+      // Lektion 15 – Buchliste
+      { id: '15-01', lesson: 'Lektion 15', latin: 'ille, illa, illud', forms: '—', german: 'jener/e/es', hard: false },
+      { id: '15-02', lesson: 'Lektion 15', latin: 'et ... et', forms: '—', german: 'sowohl ... als auch', hard: false },
+      { id: '15-03', lesson: 'Lektion 15', latin: 'animal (i-Stamm)', forms: 'animalis n.', german: '1) Tier; 2) Lebewesen', hard: false },
+      { id: '15-04', lesson: 'Lektion 15', latin: 'carmen', forms: 'carminis n.', german: 'Lied', hard: false },
+      { id: '15-05', lesson: 'Lektion 15', latin: 'canere', forms: 'cano 3, cecini, –', german: 'singen, besingen', hard: false },
+      { id: '15-06', lesson: 'Lektion 15', latin: 'olim (Adv.)', forms: '—', german: 'einst', hard: false },
+      { id: '15-07', lesson: 'Lektion 15', latin: 'matrimonium', forms: 'matrimonii n.', german: 'Ehe', hard: false },
+      { id: '15-08', lesson: 'Lektion 15', latin: 'in matrimonium ducere', forms: '—', german: 'heiraten (vom Mann aus)', hard: false },
+      { id: '15-09', lesson: 'Lektion 15', latin: 'dolor', forms: 'doloris m.', german: 'Schmerz', hard: false },
+      { id: '15-10', lesson: 'Lektion 15', latin: 'flere', forms: 'fleo 2, flevi, fletum', german: 'weinen', hard: false },
+      { id: '15-11', lesson: 'Lektion 15', latin: 'dolere', forms: 'doleo 2, dolui, –', german: 'Schmerz empfinden', hard: false },
+      { id: '15-12', lesson: 'Lektion 15', latin: 'ipse, ipsa, ipsum', forms: '—', german: 'selbst', hard: false },
+      { id: '15-13', lesson: 'Lektion 15', latin: 'regina', forms: 'reginae f.', german: 'Königin', hard: false },
+      { id: '15-14', lesson: 'Lektion 15', latin: 'movere', forms: 'moveo 2, movi, motum', german: 'bewegen; beeindrucken', hard: false },
+      { id: '15-15', lesson: 'Lektion 15', latin: 'postquam', forms: '(+ Perfekt)', german: 'nachdem', hard: false },
+      { id: '15-16', lesson: 'Lektion 15', latin: 'cuncti/ae/a (Pl.!)', forms: '—', german: 'alle; alles (n.)', hard: false },
+      { id: '15-17', lesson: 'Lektion 15', latin: 'frustra (Adv.)', forms: '—', german: 'vergeblich', hard: false },
+      { id: '15-18', lesson: 'Lektion 15', latin: 'desinere', forms: 'desino 3, desii, –', german: 'aufhören, ablassen', hard: false },
+      { id: '15-19', lesson: 'Lektion 15', latin: 'considere', forms: 'consido 3, consedi, –', german: 'sich niedersetzen', hard: false },
+      { id: '15-20', lesson: 'Lektion 15', latin: 'ignotus/a/um', forms: '—', german: 'unbekannt', hard: false },
+      { id: '15-21', lesson: 'Lektion 15', latin: 'eram, eras... (etc.)', forms: '(Imperfekt von esse, siehe Grammatica)', german: 'ich war, du warst ... (etc.)', hard: false },
+      { id: '15-22', lesson: 'Lektion 15', latin: 'condicio', forms: 'condicionis f.', german: 'Bedingung', hard: false },
+      { id: '15-23', lesson: 'Lektion 15', latin: 'uxor', forms: 'uxoris f.', german: 'Gattin, Ehefrau', hard: false },
+      { id: '15-24', lesson: 'Lektion 15', latin: 'iter', forms: 'itineris n.', german: '1) Weg; 2) Reise', hard: false },
+      { id: '15-25', lesson: 'Lektion 15', latin: 'iter facere', forms: '—', german: 'reisen, marschieren', hard: false },
+      { id: '15-26', lesson: 'Lektion 15', latin: 'vertere', forms: 'verto 3, verti, versum', german: 'wenden, drehen', hard: false },
+      { id: '15-27', lesson: 'Lektion 15', latin: 'domus', forms: 'domus f.', german: 'Haus', hard: false },
+      { id: '15-28', lesson: 'Lektion 15', latin: 'longus/a/um', forms: '—', german: 'lang', hard: false },
+      { id: '15-29', lesson: 'Lektion 15', latin: 'lux', forms: 'lucis f.', german: 'Licht', hard: false },
+
+      // Lektion 16 – Buchliste
+      { id: '16-01', lesson: 'Lektion 16', latin: 'natio', forms: 'nationis f.', german: 'Volk', hard: false },
+      { id: '16-02', lesson: 'Lektion 16', latin: 'nobilis/e', forms: '—', german: '1) vornehm; 2) adelig', hard: false },
+      { id: '16-03', lesson: 'Lektion 16', latin: 'natus/a/um', forms: '—', german: '1) geboren; 2) abstammend', hard: false },
+      { id: '16-04', lesson: 'Lektion 16', latin: 'fortis/e', forms: '—', german: 'tapfer', hard: false },
+      { id: '16-05', lesson: 'Lektion 16', latin: 'gladiator', forms: 'gladiatoris m.', german: 'Gladiator', hard: false },
+      { id: '16-06', lesson: 'Lektion 16', latin: 'crudelis/e', forms: '—', german: 'grausam', hard: false },
+      { id: '16-07', lesson: 'Lektion 16', latin: 'varius/a/um', forms: '—', german: 'verschieden', hard: false },
+      { id: '16-08', lesson: 'Lektion 16', latin: 'discere', forms: 'disco 3, didici, –', german: 'lernen', hard: false },
+      { id: '16-09', lesson: 'Lektion 16', latin: 'difficilis/e', forms: '—', german: 'schwierig', hard: false },
+      { id: '16-10', lesson: 'Lektion 16', latin: 'exercitus', forms: 'exercitus m.', german: 'Heer', hard: false },
+      { id: '16-11', lesson: 'Lektion 16', latin: 'brevis/e', forms: '—', german: 'kurz', hard: false },
+      { id: '16-12', lesson: 'Lektion 16', latin: 'tempus', forms: 'temporis n.', german: 'Zeit', hard: false },
+      { id: '16-13', lesson: 'Lektion 16', latin: 'agere', forms: 'ago 3, egi, actum', german: '1) tun; 2) verbringen', hard: false },
+      { id: '16-14', lesson: 'Lektion 16', latin: 'vitam agere', forms: '—', german: 'das Leben verbringen', hard: false },
+      { id: '16-15', lesson: 'Lektion 16', latin: 'exercere', forms: 'exerceo 2, -ui, -itum', german: 'trainieren, üben', hard: false },
+      { id: '16-16', lesson: 'Lektion 16', latin: 'celer/eris/ere', forms: '—', german: 'schnell', hard: false },
+      { id: '16-17', lesson: 'Lektion 16', latin: 'ager', forms: 'agri m.', german: 'Feld; Pl.: Gebiet(e)', hard: false },
+      { id: '16-18', lesson: 'Lektion 16', latin: 'latus/a/um', forms: '—', german: 'weit, breit', hard: false },
+      { id: '16-19', lesson: 'Lektion 16', latin: 'recipere', forms: 'recipio M, recepi, receptum', german: 'aufnehmen', hard: false },
+      { id: '16-20', lesson: 'Lektion 16', latin: 'se recipere', forms: '—', german: 'sich zurückziehen', hard: false },
+      { id: '16-21', lesson: 'Lektion 16', latin: 'continere', forms: 'contineo 2, continui, –', german: '1) zusammenhalten; 2) enthalten', hard: false },
+      { id: '16-22', lesson: 'Lektion 16', latin: 'cupiditas', forms: 'cupiditatis f.', german: 'Begierde, Gier', hard: false },
+      { id: '16-23', lesson: 'Lektion 16', latin: 'adductus/a/um', forms: '—', german: 'veranlasst', hard: false },
+      { id: '16-24', lesson: 'Lektion 16', latin: 'senatus', forms: 'senatus m.', german: 'Senat', hard: false },
+      { id: '16-25', lesson: 'Lektion 16', latin: 'cognoscere', forms: 'cognosco 3, cognovi, cognitum', german: '1) erkennen; 2) erfahren; 3) kennenlernen', hard: false },
+      { id: '16-26', lesson: 'Lektion 16', latin: 'atrox (m./f./n.)', forms: 'atrocis (2.F.)', german: 'wild, grässlich', hard: false },
+      { id: '16-27', lesson: 'Lektion 16', latin: 'crux', forms: 'crucis f.', german: 'Kreuz', hard: false }
+    ];
+
+    const state = {
+      vocab: [],
+      filter: 'ALL', // 'ALL' | 'HARD' | lesson string
+      deck: [],
+      knownIds: new Set(),
+      revealedForms: false,
+      revealedGerman: false,
+      photoBase64: '',
+      photoMime: 'image/jpeg',
+      stagingRows: [],
+      editingId: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showBanner(msg, type = 'info') {
+      const banner = $('banner');
+      $('banner-text').textContent = msg;
+      banner.className = 'banner visible' + (type === 'error' ? ' error' : type === 'success' ? ' success' : '');
+    }
+
+    function hideBanner() {
+      $('banner').className = 'banner';
+    }
+
+    /* ---------- Hilfsfunktionen ---------- */
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function uid() {
+      return 'u-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function storageGet(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+
+    function storageSet(key, value) {
+      try { localStorage.setItem(key, value); return true; } catch (e) { return false; }
+    }
+
+    function storageRemove(key) {
+      try { localStorage.removeItem(key); } catch (e) { /* ignorieren */ }
+    }
+
+    function cleanEntry(v) {
+      return {
+        id: String(v.id || uid()),
+        lesson: String(v.lesson || 'Eigene Fotos').trim(),
+        latin: String(v.latin || '').trim(),
+        forms: String(v.forms || '').trim() || '—',
+        german: String(v.german || '').trim(),
+        hard: !!v.hard
+      };
+    }
+
+    function cloneInitial() {
+      return INITIAL_VOCAB.map(cleanEntry);
+    }
+
+    function loadVocab() {
+      const raw = storageGet(STORAGE_VOCAB);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            return parsed.filter((v) => v && v.latin).map(cleanEntry);
+          }
+        } catch (e) { /* Fallback unten */ }
+      }
+      return cloneInitial();
+    }
+
+    function saveVocab() {
+      const ok = storageSet(STORAGE_VOCAB, JSON.stringify(state.vocab));
+      if (!ok) showBanner('Speichern im Browser nicht möglich (Speicher voll oder gesperrt). Bitte Backup herunterladen!', 'error');
+      return ok;
+    }
+
+    function getById(id) {
+      return state.vocab.find((v) => v.id === id) || null;
+    }
+
+    function getLessons() {
+      const seen = [];
+      state.vocab.forEach((v) => { if (!seen.includes(v.lesson)) seen.push(v.lesson); });
+      return seen;
+    }
+
+    function filteredVocab() {
+      if (state.filter === 'ALL') return state.vocab;
+      if (state.filter === 'HARD') return state.vocab.filter((v) => v.hard);
+      return state.vocab.filter((v) => v.lesson === state.filter);
+    }
+
+    /* ---------- Tabs ---------- */
+    function showTab(name) {
+      $('tab-quiz').classList.toggle('hidden', name !== 'quiz');
+      $('tab-photo').classList.toggle('hidden', name !== 'photo');
+      $('tab-manage').classList.toggle('hidden', name !== 'manage');
+      $('nav-quiz').classList.toggle('active', name === 'quiz');
+      $('nav-photo').classList.toggle('active', name === 'photo');
+      $('nav-manage').classList.toggle('active', name === 'manage');
+      if (name === 'manage') renderList();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ---------- Quiz ---------- */
+    function startRound(shuffleIt) {
+      const ids = filteredVocab().map((v) => v.id);
+      if (shuffleIt) shuffleArray(ids);
+      state.roundIds = ids;
+      state.deck = ids.slice();
+      state.knownIds = new Set();
+      resetCardState();
+      renderQuiz();
+    }
+
+    function resetCardState() {
+      state.revealedForms = false;
+      state.revealedGerman = false;
+      $('guess-forms').value = '';
+      $('guess-german').value = '';
+      $('echo-forms').textContent = '';
+      $('echo-german').textContent = '';
+    }
+
+    function currentCard() {
+      while (state.deck.length) {
+        const c = getById(state.deck[0]);
+        if (c) return c;
+        state.deck.shift();
+      }
+      return null;
+    }
+
+    function renderChips() {
+      const lessons = getLessons();
+      if (state.filter !== 'ALL' && state.filter !== 'HARD' && !lessons.includes(state.filter)) {
+        state.filter = 'ALL';
+      }
+      const hardCount = state.vocab.filter((v) => v.hard).length;
+      const chips = [];
+      chips.push('<button type="button" class="chip' + (state.filter === 'ALL' ? ' active' : '') + '" data-filter="ALL">Alle (' + state.vocab.length + ')</button>');
+      chips.push('<button type="button" class="chip hard-chip' + (state.filter === 'HARD' ? ' active' : '') + '" data-filter="HARD">★ Wackelkandidaten (' + hardCount + ')</button>');
+      lessons.forEach((l) => {
+        const n = state.vocab.filter((v) => v.lesson === l).length;
+        chips.push('<button type="button" class="chip' + (state.filter === l ? ' active' : '') + '" data-filter="' + esc(l) + '">' + esc(l) + ' (' + n + ')</button>');
+      });
+      $('lesson-chips').innerHTML = chips.join('');
+    }
+
+    function renderQuiz() {
+      renderChips();
+      const total = state.roundIds.length;
+      const known = state.knownIds.size;
+      const hardCount = state.vocab.filter((v) => v.hard).length;
+      $('progress-label').textContent = known + ' / ' + total + ' gewusst';
+      $('hard-count-label').textContent = hardCount;
+      $('progress-fill').style.width = (total ? Math.round((known / total) * 100) : 0) + '%';
+
+      const card = currentCard();
+      $('header-counter').textContent = (card ? Math.min(known + 1, total) : total) + ' / ' + total;
+
+      if (!card) {
+        $('quiz-card-box').classList.add('hidden');
+        $('quiz-empty-box').classList.remove('hidden');
+        if (total === 0) {
+          $('empty-title').textContent = state.filter === 'HARD' ? 'Noch keine Wackelkandidaten' : 'Keine Karten in dieser Auswahl';
+          $('empty-desc').textContent = state.filter === 'HARD'
+            ? 'Markiere Karten mit „Nochmal üben“, dann erscheinen sie hier.'
+            : 'Wähle eine andere Lektion oder alle Vokabeln.';
+        } else {
+          $('empty-title').textContent = '🎉 Runde geschafft!';
+          $('empty-desc').textContent = 'Du hast alle ' + total + ' Karten dieser Auswahl gewusst.';
+        }
+        return;
+      }
+
+      $('quiz-empty-box').classList.add('hidden');
+      $('quiz-card-box').classList.remove('hidden');
+      $('card-lesson').textContent = card.lesson;
+      $('card-hard-badge').classList.toggle('hidden', !card.hard);
+      $('card-latin').textContent = card.latin;
+      renderReveal(card);
+    }
+
+    function renderReveal(card) {
+      card = card || currentCard();
+      if (!card) return;
+      $('box-forms').classList.toggle('revealed', state.revealedForms);
+      $('box-german').classList.toggle('revealed', state.revealedGerman);
+      $('val-forms').classList.toggle('hidden', !state.revealedForms);
+      $('val-german').classList.toggle('hidden', !state.revealedGerman);
+      $('val-forms').textContent = card.forms || '—';
+      $('val-german').textContent = card.german || '—';
+      $('echo-forms').classList.toggle('hidden', !($('echo-forms').textContent && state.revealedForms));
+      $('echo-german').classList.toggle('hidden', !($('echo-german').textContent && state.revealedGerman));
+      $('btn-reveal-forms').classList.toggle('hidden', state.revealedForms);
+      $('btn-reveal-german').classList.toggle('hidden', state.revealedGerman);
+      const both = state.revealedForms && state.revealedGerman;
+      $('btn-reveal-all').classList.toggle('hidden', both);
+      $('rating-section').classList.toggle('hidden', !both);
+    }
+
+    function revealForms() {
+      const g = $('guess-forms').value.trim();
+      $('echo-forms').textContent = g ? 'Dein Tipp: ' + g : '';
+      state.revealedForms = true;
+      renderReveal();
+    }
+
+    function revealGerman() {
+      const g = $('guess-german').value.trim();
+      $('echo-german').textContent = g ? 'Dein Tipp: ' + g : '';
+      state.revealedGerman = true;
+      renderReveal();
+    }
+
+    function rateCard(good) {
+      const card = currentCard();
+      if (!card) return;
+      const id = card.id;
+      state.deck.shift();
+      if (good) {
+        state.knownIds.add(id);
+        if (card.hard) { card.hard = false; saveVocab(); }
+      } else {
+        if (!card.hard) { card.hard = true; saveVocab(); }
+        state.deck.push(id);
+      }
+      resetCardState();
+      renderQuiz();
+    }
+
+    /* ---------- Änderungen an der Vokabelliste ---------- */
+    function afterVocabChange() {
+      renderChips();
+      renderQuiz();
+      renderList();
+    }
+
+    function addEntries(entries) {
+      entries.forEach((e) => {
+        state.vocab.push(e);
+        if (state.filter === 'ALL' || state.filter === e.lesson) {
+          state.roundIds.push(e.id);
+          state.deck.push(e.id);
+        }
+      });
+      saveVocab();
+      afterVocabChange();
+    }
+
+    /* ---------- API-Key ---------- */
+    function updateKeyStatus() {
+      const key = storageGet(STORAGE_KEY);
+      $('key-status').textContent = key ? '✓ Key gespeichert (endet auf …' + key.slice(-4) + ')' : 'Noch kein Key gespeichert.';
+    }
+
+    /* ---------- Foto ---------- */
+    function handleFile(file) {
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        showBanner('Bitte wähle eine Bilddatei aus.', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => showBanner('Das Foto konnte nicht gelesen werden.', 'error');
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => showBanner('Dieses Bildformat wird nicht unterstützt.', 'error');
+        img.onload = () => {
+          const MAX = 1800;
+          const scale = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+          const w = Math.round(img.naturalWidth * scale);
+          const h = Math.round(img.naturalHeight * scale);
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          state.photoBase64 = dataUrl.split(',')[1];
+          state.photoMime = 'image/jpeg';
+          $('photo-preview').src = dataUrl;
+          $('photo-preview').classList.remove('hidden');
+          showBanner('Foto geladen. Tippe jetzt auf „Foto jetzt mit Gemini auslesen“.', 'success');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function setScanBusy(busy) {
+      $('btn-scan-photo').disabled = busy;
+      $('scan-btn-label').innerHTML = busy
+        ? '<span class="spinner"></span> Foto wird gelesen …'
+        : '✨ Foto jetzt mit Gemini auslesen';
+    }
+
+    async function scanPhoto() {
+      const key = ($('input-api-key').value.trim() || storageGet(STORAGE_KEY) || '').trim();
+      if (!key) {
+        showBanner('Bitte zuerst deinen Gemini API-Key eintragen und speichern.', 'error');
+        $('input-api-key').focus();
+        return;
+      }
+      if (!state.photoBase64) {
+        showBanner('Bitte zuerst ein Foto aufnehmen oder aus der Galerie wählen.', 'error');
+        return;
+      }
+
+      const prompt =
+        'Du siehst das Foto einer Latein-Vokabelseite (Schulbuch, drei Spalten: Latein | Formen/Hinweise | Deutsch), ' +
+        'eventuell mit handschriftlichen Randnotizen. Lies ALLE Vokabeleinträge aus, auch handschriftliche. ' +
+        'Gib ausschließlich ein JSON-Array zurück, ohne Erklärungen und ohne Markdown. ' +
+        'Jedes Element hat die Form {"latin":"...","forms":"...","german":"..."}. ' +
+        'Ist die zweite Spalte leer, verwende "—". Übernimm die Schreibweise exakt, erfinde nichts, ' +
+        'und lass Überschriften, Seitenzahlen und Beispielsätze weg.';
+
+      const body = {
+        contents: [{ parts: [
+          { inline_data: { mime_type: state.photoMime, data: state.photoBase64 } },
+          { text: prompt }
+        ] }],
+        generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
+      };
+
+      setScanBusy(true);
+      hideBanner();
+      try {
+        const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+        let data = null;
+        let lastError = '';
+        for (const model of models) {
+          const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+            body: JSON.stringify(body)
+          });
+          const json = await res.json().catch(() => ({}));
+          if (res.ok) { data = json; break; }
+          lastError = (json.error && json.error.message) || ('HTTP ' + res.status);
+          if (res.status !== 404) break; // nur bei unbekanntem Modell das nächste probieren
+        }
+        if (!data) throw new Error(lastError || 'Unbekannter Fehler');
+
+        const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+        let text = parts.map((p) => p.text || '').join('').trim();
+        text = text.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+        let rows = JSON.parse(text);
+        if (!Array.isArray(rows)) rows = rows.vocab || rows.words || rows.items || [];
+        rows = rows
+          .filter((r) => r && (r.latin || r.german))
+          .map((r) => ({ latin: String(r.latin || '').trim(), forms: String(r.forms || '').trim() || '—', german: String(r.german || '').trim() }));
+
+        if (!rows.length) {
+          showBanner('Es wurden keine Vokabeln erkannt. Versuche ein schärferes Foto.', 'error');
+        } else {
+          state.stagingRows = rows;
+          renderStaging();
+          showBanner(rows.length + ' Vokabeln erkannt. Bitte prüfen und dann speichern.', 'success');
+          $('staging-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      } catch (err) {
+        let msg = err && err.message ? err.message : String(err);
+        if (/API key not valid|API_KEY_INVALID/i.test(msg)) msg = 'Der API-Key ist ungültig.';
+        else if (/quota|429|RESOURCE_EXHAUSTED/i.test(msg)) msg = 'Kontingent erreicht. Bitte später erneut versuchen.';
+        else if (err instanceof SyntaxError) msg = 'Die Antwort konnte nicht gelesen werden. Bitte nochmal versuchen.';
+        else if (/Failed to fetch|NetworkError/i.test(msg)) msg = 'Keine Verbindung zum Server. Prüfe dein Internet.';
+        showBanner('Fehler beim Auslesen: ' + msg, 'error');
+      } finally {
+        setScanBusy(false);
+      }
+    }
+
+    function renderStaging() {
+      $('staging-card').classList.toggle('hidden', state.stagingRows.length === 0);
+      $('staging-list').innerHTML = state.stagingRows.map((r, i) =>
+        '<div class="edit-row" data-index="' + i + '">' +
+          '<div class="edit-row-top"><span>Zeile ' + (i + 1) + '</span>' +
+          '<button type="button" class="btn btn-sm btn-danger" data-action="del-row">Löschen</button></div>' +
+          '<input type="text" data-field="latin" placeholder="Latein" value="' + esc(r.latin) + '" />' +
+          '<input type="text" data-field="forms" placeholder="Formen / Hinweis" value="' + esc(r.forms) + '" />' +
+          '<input type="text" data-field="german" placeholder="Deutsch" value="' + esc(r.german) + '" />' +
+        '</div>'
+      ).join('');
+    }
+
+    function commitStaging() {
+      const lesson = $('input-lesson-name').value.trim() || 'Eigene Fotos';
+      const valid = state.stagingRows.filter((r) => r.latin.trim() && r.german.trim());
+      const skipped = state.stagingRows.length - valid.length;
+      if (!valid.length) {
+        showBanner('Keine vollständigen Zeilen: Latein und Deutsch dürfen nicht leer sein.', 'error');
+        return;
+      }
+      const entries = valid.map((r) => cleanEntry({ id: uid(), lesson, latin: r.latin, forms: r.forms, german: r.german }));
+      addEntries(entries);
+      state.stagingRows = [];
+      renderStaging();
+      state.photoBase64 = '';
+      $('photo-preview').classList.add('hidden');
+      $('photo-preview').removeAttribute('src');
+      state.filter = lesson;
+      startRound(false);
+      showTab('quiz');
+      showBanner(entries.length + ' Vokabeln in „' + lesson + '“ gespeichert.' + (skipped ? ' ' + skipped + ' unvollständige Zeile(n) übersprungen.' : ''), 'success');
+    }
+
+    function addManual() {
+      const lesson = $('manual-lesson').value.trim() || 'Eigene Vokabeln';
+      const latin = $('manual-latin').value.trim();
+      const forms = $('manual-forms').value.trim();
+      const german = $('manual-german').value.trim();
+      if (!latin || !german) {
+        showBanner('Bitte mindestens Latein und Deutsch ausfüllen.', 'error');
+        return;
+      }
+      addEntries([cleanEntry({ id: uid(), lesson, latin, forms, german })]);
+      $('manual-latin').value = '';
+      $('manual-forms').value = '';
+      $('manual-german').value = '';
+      $('manual-latin').focus();
+      showBanner('„' + latin + '“ wurde hinzugefügt.', 'success');
+    }
+
+    /* ---------- Liste & Korrektur ---------- */
+    function renderList() {
+      const q = $('search-vocab-input').value.trim().toLowerCase();
+      $('total-vocab-count').textContent = state.vocab.length;
+      const items = state.vocab.filter((v) => !q || [v.lesson, v.latin, v.forms, v.german].join(' ').toLowerCase().includes(q));
+      if (!items.length) {
+        $('vocab-list-container').innerHTML = '<p class="card-sub">Keine Treffer.</p>';
+        return;
+      }
+      $('vocab-list-container').innerHTML = items.map((v) => {
+        if (v.id === state.editingId) {
+          return '<div class="vocab-item" data-id="' + esc(v.id) + '"><div class="inline-edit-panel">' +
+            '<input type="text" data-field="lesson" aria-label="Lektion" placeholder="Lektion" value="' + esc(v.lesson) + '" />' +
+            '<input type="text" data-field="latin" aria-label="Latein" placeholder="Latein" value="' + esc(v.latin) + '" />' +
+            '<input type="text" data-field="forms" aria-label="Formen" placeholder="Formen / Hinweis" value="' + esc(v.forms) + '" />' +
+            '<input type="text" data-field="german" aria-label="Deutsch" placeholder="Deutsch" value="' + esc(v.german) + '" />' +
+            '<div style="display:flex; gap:8px;">' +
+              '<button type="button" class="btn btn-sm btn-primary" data-action="save-edit">Speichern</button>' +
+              '<button type="button" class="btn btn-sm" data-action="cancel-edit">Abbrechen</button>' +
+            '</div></div></div>';
+        }
+        return '<div class="vocab-item" data-id="' + esc(v.id) + '"><div class="vocab-item-head">' +
+          '<div class="vocab-main">' +
+            '<div class="vocab-latin">' + (v.hard ? '★ ' : '') + esc(v.latin) + '</div>' +
+            '<div class="vocab-forms">' + esc(v.forms) + '</div>' +
+            '<div class="vocab-german">' + esc(v.german) + '</div>' +
+            '<span class="vocab-lesson-mini">' + esc(v.lesson) + '</span>' +
+          '</div>' +
+          '<div class="vocab-actions">' +
+            '<button type="button" class="btn btn-sm' + (v.hard ? ' btn-warn' : '') + '" data-action="toggle-hard" aria-label="Wackelkandidat umschalten">★</button>' +
+            '<button type="button" class="btn btn-sm" data-action="edit">✏️ Bearbeiten</button>' +
+            '<button type="button" class="btn btn-sm btn-danger" data-action="delete" aria-label="Löschen">🗑</button>' +
+          '</div></div></div>';
+      }).join('');
+    }
+
+    function handleListClick(e) {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const item = btn.closest('.vocab-item');
+      const entry = item ? getById(item.dataset.id) : null;
+      if (!entry) return;
+      const action = btn.dataset.action;
+
+      if (action === 'edit') {
+        state.editingId = entry.id;
+        renderList();
+      } else if (action === 'cancel-edit') {
+        state.editingId = null;
+        renderList();
+      } else if (action === 'save-edit') {
+        const get = (f) => item.querySelector('[data-field="' + f + '"]').value.trim();
+        const latin = get('latin');
+        const german = get('german');
+        if (!latin || !german) {
+          showBanner('Latein und Deutsch dürfen nicht leer sein.', 'error');
+          return;
+        }
+        entry.lesson = get('lesson') || 'Eigene Vokabeln';
+        entry.latin = latin;
+        entry.forms = get('forms') || '—';
+        entry.german = german;
+        state.editingId = null;
+        saveVocab();
+        afterVocabChange();
+        showBanner('Änderung gespeichert.', 'success');
+      } else if (action === 'toggle-hard') {
+        entry.hard = !entry.hard;
+        saveVocab();
+        afterVocabChange();
+      } else if (action === 'delete') {
+        if (!confirm('„' + entry.latin + '“ wirklich löschen?')) return;
+        state.vocab = state.vocab.filter((v) => v.id !== entry.id);
+        state.deck = state.deck.filter((id) => id !== entry.id);
+        state.roundIds = state.roundIds.filter((id) => id !== entry.id);
+        state.knownIds.delete(entry.id);
+        saveVocab();
+        afterVocabChange();
+      }
+    }
+
+    /* ---------- Backup ---------- */
+    function exportJson() {
+      const payload = { app: 'medias-vokabeltrainer', version: 2, exported: new Date().toISOString(), vocab: state.vocab };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'latein-vokabeln-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showBanner('Backup mit ' + state.vocab.length + ' Vokabeln wurde heruntergeladen.', 'success');
+    }
+
+    function importJson(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onerror = () => showBanner('Datei konnte nicht gelesen werden.', 'error');
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const list = Array.isArray(parsed) ? parsed : parsed.vocab;
+          if (!Array.isArray(list)) throw new Error('format');
+          const seen = new Set();
+          const cleaned = list
+            .filter((v) => v && v.latin && v.german)
+            .map(cleanEntry)
+            .map((v) => { if (seen.has(v.id)) v.id = uid(); seen.add(v.id); return v; });
+          if (!cleaned.length) throw new Error('empty');
+          if (!confirm(cleaned.length + ' Vokabeln laden? Deine aktuelle Liste (' + state.vocab.length + ') wird ersetzt.')) return;
+          state.vocab = cleaned;
+          state.editingId = null;
+          saveVocab();
+          state.filter = 'ALL';
+          startRound(false);
+          renderList();
+          showBanner(cleaned.length + ' Vokabeln aus dem Backup geladen.', 'success');
+        } catch (err) {
+          showBanner('Ungültige Backup-Datei.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDefaults() {
+      if (!confirm('Die Standard-Vokabeln (Lektion 15 & 16) werden auf den Originalstand zurückgesetzt. Eigene Vokabeln bleiben erhalten. Fortfahren?')) return;
+      const initialIds = new Set(INITIAL_VOCAB.map((v) => v.id));
+      const custom = state.vocab.filter((v) => !initialIds.has(v.id));
+      state.vocab = cloneInitial().concat(custom);
+      state.editingId = null;
+      saveVocab();
+      startRound(false);
+      renderList();
+      showBanner('Standard-Vokabeln wiederhergestellt.', 'success');
+    }
+
+    /* ---------- Events ---------- */
+    function bindEvents() {
+      $('banner-close').addEventListener('click', hideBanner);
+
+      // Navigation
+      $('nav-quiz').addEventListener('click', () => showTab('quiz'));
+      $('nav-photo').addEventListener('click', () => showTab('photo'));
+      $('nav-manage').addEventListener('click', () => showTab('manage'));
+      $('hero-photo-btn').addEventListener('click', () => showTab('photo'));
+
+      // Quiz
+      $('lesson-chips').addEventListener('click', (e) => {
+        const chip = e.target.closest('.chip');
+        if (!chip) return;
+        state.filter = chip.dataset.filter;
+        startRound(false);
+      });
+      $('btn-shuffle').addEventListener('click', () => {
+        shuffleArray(state.deck);
+        resetCardState();
+        renderQuiz();
+      });
+      $('btn-reset-progress').addEventListener('click', () => startRound(false));
+      $('btn-empty-all').addEventListener('click', () => {
+        state.filter = 'ALL';
+        startRound(false);
+      });
+      $('btn-reveal-all').addEventListener('click', () => { revealForms(); revealGerman(); });
+      $('btn-reveal-forms').addEventListener('click', revealForms);
+      $('btn-reveal-german').addEventListener('click', revealGerman);
+      $('btn-rate-good').addEventListener('click', () => rateCard(true));
+      $('btn-rate-hard').addEventListener('click', () => rateCard(false));
+      $('guess-german').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { revealForms(); revealGerman(); }
+      });
+
+      // API-Key
+      $('btn-save-key').addEventListener('click', () => {
+        const key = $('input-api-key').value.trim();
+        if (!key) { showBanner('Bitte einen Key eingeben.', 'error'); return; }
+        if (storageSet(STORAGE_KEY, key)) {
+          updateKeyStatus();
+          showBanner('API-Key gespeichert.', 'success');
+        } else {
+          showBanner('Key konnte nicht gespeichert werden.', 'error');
+        }
+      });
+      $('btn-toggle-key').addEventListener('click', () => {
+        const input = $('input-api-key');
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        $('btn-toggle-key').textContent = show ? 'Verbergen' : 'Anzeigen';
+      });
+      $('btn-clear-key').addEventListener('click', () => {
+        storageRemove(STORAGE_KEY);
+        $('input-api-key').value = '';
+        updateKeyStatus();
+        showBanner('API-Key gelöscht.', 'success');
+      });
+
+      // Foto
+      $('file-camera').addEventListener('change', (e) => { handleFile(e.target.files[0]); e.target.value = ''; });
+      $('file-gallery').addEventListener('change', (e) => { handleFile(e.target.files[0]); e.target.value = ''; });
+      $('btn-scan-photo').addEventListener('click', scanPhoto);
+
+      // Staging
+      $('btn-add-staging-row').addEventListener('click', () => {
+        state.stagingRows.push({ latin: '', forms: '—', german: '' });
+        renderStaging();
+      });
+      $('staging-list').addEventListener('input', (e) => {
+        const row = e.target.closest('.edit-row');
+        const field = e.target.dataset.field;
+        if (row && field) state.stagingRows[Number(row.dataset.index)][field] = e.target.value;
+      });
+      $('staging-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action="del-row"]');
+        if (!btn) return;
+        state.stagingRows.splice(Number(btn.closest('.edit-row').dataset.index), 1);
+        renderStaging();
+      });
+      $('btn-commit-staging').addEventListener('click', commitStaging);
+
+      // Manuell
+      $('btn-add-manual').addEventListener('click', addManual);
+
+      // Liste & Backup
+      $('search-vocab-input').addEventListener('input', renderList);
+      $('vocab-list-container').addEventListener('click', handleListClick);
+      $('btn-export-json').addEventListener('click', exportJson);
+      $('file-import-json').addEventListener('change', (e) => { importJson(e.target.files[0]); e.target.value = ''; });
+      $('btn-reset-defaults').addEventListener('click', resetDefaults);
+    }
+
+    /* ---------- Start ---------- */
+    function init() {
+      state.vocab = loadVocab();
+      state.roundIds = [];
+      $('input-api-key').value = storageGet(STORAGE_KEY) || '';
+      updateKeyStatus();
+      bindEvents();
+      startRound(false);
+      renderList();
+    }
+
+    init();
+  </script>
+</body>
+</html>
