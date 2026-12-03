@@ -1337,7 +1337,7 @@
     function setScanBusy(busy) {
       $('btn-scan-photo').disabled = busy;
       $('scan-btn-label').innerHTML = busy
-        ? '<span class="spinner"></span> Foto wird gelesen …'
+        ? '<span class="spinner"></span> Foto wird mit Gemini 3.8 Flash gelesen …'
         : '✨ Foto jetzt mit Gemini auslesen';
     }
 
@@ -1372,7 +1372,7 @@
       setScanBusy(true);
       hideBanner();
       try {
-        const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+        const models = ['gemini-3.8-flash', 'gemini-2.5-flash'];
         let data = null;
         let lastError = '';
         for (const model of models) {
