@@ -827,7 +827,7 @@
       <div class="card">
         <h2 class="card-title">📸 Vokabelfoto scannen</h2>
         <p class="card-sub">
-          Fotografiere deine Buchseite (inkl. handschriftlicher Randnotizen) oder wähle ein Bild aus der Galerie.
+          Fotografiere deine Buchseite (inkl. handschriftlicher Randnotizen) oder wähle ein Bild aus der Galerie. Nutzt standardmäßig <strong>Gemini 3.5 Flash-Lite</strong> mit Fallback auf <strong>Gemini 3.1 Flash-Lite</strong>.
         </p>
 
         <div class="input-group">
@@ -956,6 +956,8 @@
   <script>
     const STORAGE_VOCAB = 'medias_vokabeln_v2';
     const STORAGE_KEY = 'medias_gemini_apikey_v2';
+    // Weniger stark frequentierte Lite-Modelle (Gemini 1.5 ist abgeschaltet)
+    const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
 
     /**
      * Vollständige Vokabelliste aus Médias 5/6 (Lektion 15 & Lektion 16)
@@ -1035,6 +1037,7 @@
     const state = {
       vocab: [],
       filter: 'ALL', // 'ALL' | 'HARD' | lesson string
+      roundIds: [],
       deck: [],
       knownIds: new Set(),
       revealedForms: false,
@@ -1334,10 +1337,10 @@
       reader.readAsDataURL(file);
     }
 
-    function setScanBusy(busy) {
+    function setScanBusy(busy, modelLabel = GEMINI_MODELS[0]) {
       $('btn-scan-photo').disabled = busy;
       $('scan-btn-label').innerHTML = busy
-        ? '<span class="spinner"></span> Foto wird mit Gemini 3.8 Flash gelesen …'
+        ? '<span class="spinner"></span> Foto wird mit ' + esc(modelLabel) + ' gelesen …'
         : '✨ Foto jetzt mit Gemini auslesen';
     }
 
@@ -1369,13 +1372,15 @@
         generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
       };
 
-      setScanBusy(true);
+      setScanBusy(true, GEMINI_MODELS[0]);
       hideBanner();
       try {
-        const models = ['gemini-3.8-flash', 'gemini-2.5-flash'];
         let data = null;
         let lastError = '';
-        for (const model of models) {
+        let lastStatus = 0;
+        for (let i = 0; i < GEMINI_MODELS.length; i++) {
+          const model = GEMINI_MODELS[i];
+          if (i > 0) setScanBusy(true, model);
           const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
@@ -1383,10 +1388,11 @@
           });
           const json = await res.json().catch(() => ({}));
           if (res.ok) { data = json; break; }
+          lastStatus = res.status;
           lastError = (json.error && json.error.message) || ('HTTP ' + res.status);
-          if (res.status !== 404) break; // nur bei unbekanntem Modell das nächste probieren
+          if (res.status !== 404 && res.status !== 429 && res.status !== 503) break;
         }
-        if (!data) throw new Error(lastError || 'Unbekannter Fehler');
+        if (!data) throw new Error(lastError || ('HTTP ' + lastStatus));
 
         const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
         let text = parts.map((p) => p.text || '').join('').trim();
@@ -1409,6 +1415,7 @@
         let msg = err && err.message ? err.message : String(err);
         if (/API key not valid|API_KEY_INVALID/i.test(msg)) msg = 'Der API-Key ist ungültig.';
         else if (/quota|429|RESOURCE_EXHAUSTED/i.test(msg)) msg = 'Kontingent erreicht. Bitte später erneut versuchen.';
+        else if (/high demand|503|overloaded/i.test(msg)) msg = 'Die Modelle sind aktuell stark ausgelastet. Bitte kurz warten und erneut versuchen.';
         else if (err instanceof SyntaxError) msg = 'Die Antwort konnte nicht gelesen werden. Bitte nochmal versuchen.';
         else if (/Failed to fetch|NetworkError/i.test(msg)) msg = 'Keine Verbindung zum Server. Prüfe dein Internet.';
         showBanner('Fehler beim Auslesen: ' + msg, 'error');
