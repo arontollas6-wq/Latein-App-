@@ -827,7 +827,7 @@
       <div class="card">
         <h2 class="card-title">📸 Vokabelfoto scannen</h2>
         <p class="card-sub">
-          Fotografiere deine Buchseite (inkl. handschriftlicher Randnotizen) oder wähle ein Bild aus der Galerie. Nutzt standardmäßig <strong>Gemini 3.5 Flash-Lite</strong> mit Fallback auf <strong>Gemini 3.1 Flash-Lite</strong>.
+          Fotografiere deine Buchseite (inkl. handschriftlicher Randnotizen) oder wähle eine Bilddatei (JPG, PNG, WEBP, HEIC usw.) vom Handy.
         </p>
 
         <div class="input-group">
@@ -840,13 +840,13 @@
             <span>📷 Kamera öffnen</span>
             <span class="sub">Direkt abfotografieren</span>
           </label>
-          <input id="file-camera" class="hidden-input" type="file" accept="image/*" capture="environment" />
+          <input id="file-camera" class="hidden-input" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif" capture="environment" />
 
           <label class="file-label-btn" for="file-gallery">
-            <span>🖼️ Galerie wählen</span>
-            <span class="sub">Vorhandenes Foto</span>
+            <span>🖼️ Galerie / Datei</span>
+            <span class="sub">Alle Bildformate</span>
           </label>
-          <input id="file-gallery" class="hidden-input" type="file" accept="image/*" />
+          <input id="file-gallery" class="hidden-input" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif,.jfif,.bmp,.avif" />
         </div>
 
         <img id="photo-preview" class="preview-img hidden" alt="Vorschau des Vokabelfotos" />
@@ -956,8 +956,8 @@
   <script>
     const STORAGE_VOCAB = 'medias_vokabeln_v2';
     const STORAGE_KEY = 'medias_gemini_apikey_v2';
-    // Weniger stark frequentierte Lite-Modelle (Gemini 1.5 ist abgeschaltet)
     const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+    const IMAGE_EXT_RE = /\.(jpe?g|png|webp|gif|bmp|heic|heif|jfif|avif|dng|tiff?)$/i;
 
     /**
      * Vollständige Vokabelliste aus Médias 5/6 (Lektion 15 & Lektion 16)
@@ -1304,37 +1304,79 @@
       $('key-status').textContent = key ? '✓ Key gespeichert (endet auf …' + key.slice(-4) + ')' : 'Noch kein Key gespeichert.';
     }
 
-    /* ---------- Foto ---------- */
+    /* ---------- Foto (Unterstützung für Handy-Bilddateien) ---------- */
+    function isLikelyImageFile(file) {
+      if (!file) return false;
+      if (file.type && file.type.toLowerCase().startsWith('image/')) return true;
+      if (file.name && IMAGE_EXT_RE.test(file.name)) return true;
+      return false;
+    }
+
+    function encodeImageElementToJpeg(img, objectUrl) {
+      const naturalW = img.naturalWidth || img.width;
+      const naturalH = img.naturalHeight || img.height;
+      if (objectUrl) {
+        try { URL.revokeObjectURL(objectUrl); } catch (e) { /* ignorieren */ }
+      }
+      if (!naturalW || !naturalH) {
+        showBanner('Dieses Bildformat (z. B. HEIC) wird von diesem Browser direkt nicht decodiert. Versuche JPG oder PNG aus der Galerie.', 'error');
+        return;
+      }
+      const MAX = 1800;
+      const scale = Math.min(1, MAX / Math.max(naturalW, naturalH));
+      const w = Math.max(1, Math.round(naturalW * scale));
+      const h = Math.max(1, Math.round(naturalH * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      state.photoBase64 = dataUrl.split(',')[1];
+      state.photoMime = 'image/jpeg';
+      $('photo-preview').src = dataUrl;
+      $('photo-preview').classList.remove('hidden');
+      showBanner('Bilddatei geladen. Tippe jetzt auf „Foto jetzt mit Gemini auslesen“.', 'success');
+    }
+
+    function loadImageFromObjectUrl(file) {
+      let objUrl = '';
+      try {
+        objUrl = URL.createObjectURL(file);
+      } catch (e) {
+        showBanner('Die Bilddatei konnte auf dem Handy nicht geöffnet werden.', 'error');
+        return;
+      }
+      const img = new Image();
+      img.onload = () => encodeImageElementToJpeg(img, objUrl);
+      img.onerror = () => {
+        try { URL.revokeObjectURL(objUrl); } catch (e) { /* ignorieren */ }
+        showBanner('Dieses Bildformat wird im Browser nicht unterstützt. Bitte als JPG oder PNG speichern/wählen.', 'error');
+      };
+      img.src = objUrl;
+    }
+
     function handleFile(file) {
       if (!file) return;
-      if (!file.type || !file.type.startsWith('image/')) {
-        showBanner('Bitte wähle eine Bilddatei aus.', 'error');
+      if (!isLikelyImageFile(file)) {
+        showBanner('Bitte wähle eine Bilddatei vom Handy (z. B. JPG, PNG, WEBP oder HEIC) aus.', 'error');
         return;
       }
       const reader = new FileReader();
-      reader.onerror = () => showBanner('Das Foto konnte nicht gelesen werden.', 'error');
+      reader.onerror = () => loadImageFromObjectUrl(file);
       reader.onload = () => {
         const img = new Image();
-        img.onerror = () => showBanner('Dieses Bildformat wird nicht unterstützt.', 'error');
-        img.onload = () => {
-          const MAX = 1800;
-          const scale = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
-          const w = Math.round(img.naturalWidth * scale);
-          const h = Math.round(img.naturalHeight * scale);
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-          state.photoBase64 = dataUrl.split(',')[1];
-          state.photoMime = 'image/jpeg';
-          $('photo-preview').src = dataUrl;
-          $('photo-preview').classList.remove('hidden');
-          showBanner('Foto geladen. Tippe jetzt auf „Foto jetzt mit Gemini auslesen“.', 'success');
-        };
+        img.onload = () => encodeImageElementToJpeg(img, '');
+        img.onerror = () => loadImageFromObjectUrl(file);
         img.src = reader.result;
       };
-      reader.readAsDataURL(file);
+      try {
+        reader.readAsDataURL(file);
+      } catch (e) {
+        loadImageFromObjectUrl(file);
+      }
     }
 
     function setScanBusy(busy, modelLabel = GEMINI_MODELS[0]) {
